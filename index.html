@@ -1,1 +1,923 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camera Piano Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #fff6fa;
+      --bg-2: #eef9ff;
+      --bg-3: #f4f0ff;
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-border: rgba(255, 255, 255, 0.9);
+      --text-main: #1e2442;
+      --text-muted: #5b6488;
+      --coral: #ff6b8b;
+      --pink: #ff85b3;
+      --indigo: #5b5ce6;
+      --cyan: #00a8cc;
+      --danger: #e11d48;
+      --shadow: 0 12px 32px rgba(91, 92, 230, 0.12);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      margin: 0;
+      letter-spacing: 0.01em;
+    }
+
+    .hidden { display: none !important; }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    .orb-1 {
+      width: 340px; height: 340px; top: -80px; left: -60px;
+      background: radial-gradient(circle, #ff9ebb, transparent 70%);
+    }
+
+    .orb-2 {
+      width: 380px; height: 380px; top: 25%; right: -90px;
+      background: radial-gradient(circle, #7be7ff, transparent 70%);
+    }
+
+    .orb-3 {
+      width: 320px; height: 320px; bottom: -90px; left: 22%;
+      background: radial-gradient(circle, #b5a6ff, transparent 70%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+
+    .top-bar {
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, #ffe3ec, #dff7ff);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 16px rgba(255, 107, 139, 0.18);
+    }
+
+    .top-bar h1 {
+      font-size: 1.35rem;
+      background: linear-gradient(90deg, var(--indigo), var(--coral), var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--indigo), #7b61ff);
+      box-shadow: 0 6px 16px rgba(91, 92, 230, 0.28);
+    }
+
+    .btn-accent {
+      color: #fff;
+      background: linear-gradient(135deg, var(--coral), var(--pink));
+      box-shadow: 0 6px 16px rgba(255, 107, 139, 0.28);
+    }
+
+    .btn-soft {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(91, 92, 230, 0.16);
+    }
+
+    .btn-soft.active-mode {
+      background: linear-gradient(135deg, #dff9ff, #e7e4ff);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .btn-record {
+      color: #fff;
+      background: linear-gradient(135deg, #ff4d6d, #e11d48);
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.26);
+    }
+
+    .btn-record.recording { animation: pulseRec 1.1s infinite; }
+
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+    }
+
+    .btn-danger {
+      color: #fff;
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+    }
+
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+
+    .btn-mini {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      border: 1px solid rgba(91, 92, 230, 0.18);
+    }
+
+    .btn-auto.running {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      font-family: inherit;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid rgba(91, 92, 230, 0.18);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(91, 92, 230, 0.12);
+    }
+
+    .controls-strip {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-group label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .range-group input[type="range"] {
+      width: 96px;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .toggle-pills {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .chip-toggle {
+      border: 1.5px solid rgba(91, 92, 230, 0.18);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-toggle.active {
+      background: linear-gradient(135deg, #e0f7ff, #e8e5ff);
+      border-color: var(--cyan);
+      color: #0b5d73;
+    }
+
+    .stage-card { padding: 10px; }
+
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 74vh;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: linear-gradient(160deg, #ffeef5 0%, #e5f7ff 55%, #efeaff 100%);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+    }
+
+    #pianoCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .prompter-overlay {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(680px, calc(100% - 24px));
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 28px rgba(30, 36, 66, 0.14);
+      z-index: 4;
+    }
+
+    .prompter-overlay.compact .prompter-lyric,
+    .prompter-overlay.compact .prompter-next-row { display: none; }
+
+    .prompter-top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .prompter-song-select {
+      flex: 1;
+      min-width: 160px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 9px;
+    }
+
+    .section-badge {
+      background: linear-gradient(135deg, var(--coral), var(--indigo));
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .step-counter {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .prompter-chord-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .active-chord-box {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .mini-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--indigo);
+      letter-spacing: 0.05em;
+    }
+
+    .active-chord-name {
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.45rem;
+      color: var(--indigo);
+    }
+
+    .note-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .note-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(91, 92, 230, 0.1);
+      color: var(--text-main);
+      border: 1px solid rgba(91, 92, 230, 0.22);
+      transition: all 0.12s ease;
+    }
+
+    .note-pill.active-hit {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      border-color: #16a34a;
+      transform: scale(1.08);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.55);
+    }
+
+    .prompter-lyric {
+      margin-top: 6px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .prompter-next-row {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .next-lyric-muted {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .prompter-controls {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .auto-dur-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    .auto-dur-label input {
+      width: 56px;
+      padding: 3px 6px;
+      font-size: 0.76rem;
+    }
+
+    .stage-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 36, 66, 0.38);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .modal-lg { max-width: 1020px; }
+    .modal-md { max-width: 640px; }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(91, 92, 230, 0.12);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-close {
+      border: none;
+      background: rgba(255, 107, 139, 0.12);
+      color: var(--coral);
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .prompter-overlay { top: 8px; padding: 8px 10px; }
+      .active-chord-name { font-size: 1.15rem; }
+      .prompter-lyric { font-size: 0.84rem; }
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 11px;
+    }
+
+    .field-row label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .inline-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-flex > input,
+    .inline-flex > select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .steps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .step-row-card {
+      display: grid;
+      grid-template-columns: 106px 92px 1fr auto;
+      gap: 6px;
+      align-items: center;
+      background: rgba(244, 246, 255, 0.9);
+      border: 1px solid rgba(91, 92, 230, 0.15);
+      border-radius: 12px;
+      padding: 7px 8px;
+    }
+
+    .step-row-card select,
+    .step-row-card input {
+      padding: 5px 7px;
+      font-size: 0.78rem;
+      width: 100%;
+    }
+
+    .selected-notes-box {
+      background: rgba(91, 92, 230, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-note-picker {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .note-pick-btn {
+      padding: 7px 4px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(91, 92, 230, 0.2);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .note-pick-btn.selected {
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .saved-custom-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .custom-chord-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 107, 139, 0.12);
+      border: 1px solid rgba(255, 107, 139, 0.3);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .custom-chord-chip button {
+      border: none;
+      background: none;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .modal-footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .preview-video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 14px;
+      background: #141726;
+    }
+
+    .recording-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 4px 0 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="app-shell">
+    <header class="glass-card top-bar">
+      <div class="brand">
+        <div class="brand-badge">🎹</div>
+        <div>
+          <h1>Camera Piano Studio</h1>
+          <p class="subtitle">Webcam Finger Piano &amp; Lyric Prompter</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnToggleCamera" class="btn btn-primary" type="button">📷 Aktifkan Kamera</button>
+        <button id="btnNoCamMode" class="btn btn-soft" type="button">🖱️ Mode Tanpa Kamera</button>
+        <button id="btnOpenChordManager" class="btn btn-accent" type="button">🎼 Kelola &amp; Simpan Chord</button>
+        <button id="btnRecordToggle" class="btn btn-record" type="button">⏺️ Rekam Video</button>
+      </div>
+    </header>
+
+    <section class="glass-card controls-strip">
+      <div class="control-group">
+        <label for="selectKeyMode">Mode Tuts</label>
+        <select id="selectKeyMode">
+          <option value="song-chords" selected>Chord Lagu (1 Jari = Chord)</option>
+          <option value="song-notes">Nada Lagu Saja (1 Nada)</option>
+          <option value="normal-piano">Piano Normal</option>
+        </select>
+      </div>
+
+      <div id="octaveGroup" class="control-group hidden">
+        <label for="selectOctave">Rentang Oktaf</label>
+        <select id="selectOctave">
+          <option value="1">1 Oktaf (C4–B4)</option>
+          <option value="1.5" selected>1.5 Oktaf (C4–G5)</option>
+          <option value="2">2 Oktaf (C4–B5)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="selectFingerMode">Jari Aktif</label>
+        <select id="selectFingerMode">
+          <option value="two-index" selected>Telunjuk Kanan &amp; Kiri (2 Jari)</option>
+          <option value="one-index">1 Jari Telunjuk Saja</option>
+          <option value="three-fingers">3 Jari per Tangan</option>
+          <option value="all-five">Semua 5 Jari</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="selectInteractionMode">Interaksi Jari</label>
+        <select id="selectInteractionMode">
+          <option value="hover" selected>Sentuh Tuts Otomatis</option>
+          <option value="air-tap">Ketuk Turun (Air Tap)</option>
+          <option value="pinch">Pinch (Cubit Jempol+Telunjuk)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="selectSoundPreset">Suara Piano</label>
+        <select id="selectSoundPreset">
+          <option value="grand" selected>Grand Piano</option>
+          <option value="electric">Electric Piano</option>
+          <option value="dream">Dream Synth</option>
+          <option value="lofi">Lo-Fi</option>
+        </select>
+      </div>
+
+      <div class="control-group range-group">
+        <label for="inputVolume">Volume <span id="valVolume">75%</span></label>
+        <input id="inputVolume" type="range" min="0" max="100" value="75" />
+      </div>
+
+      <div class="control-group range-group">
+        <label for="inputReverb">Reverb <span id="valReverb">35%</span></label>
+        <input id="inputReverb" type="range" min="0" max="100" value="35" />
+      </div>
+
+      <div class="control-group toggle-pills">
+        <button id="btnSustain" class="chip-toggle" type="button" aria-pressed="false">🦶 Sustain (Spasi): OFF</button>
+        <button id="btnMicRecord" class="chip-toggle" type="button" aria-pressed="false">🎤 Mic Rekam: OFF</button>
+        <button id="btnPrompterInVideo" class="chip-toggle active" type="button" aria-pressed="true">📺 Rekam Prompter: ON</button>
+      </div>
+    </section>
+
+    <main class="glass-card stage-card">
+      <div id="stageWrapper" class="stage-wrapper">
+        <video id="webcamVideo" playsinline autoplay muted class="hidden"></video>
+        <canvas id="pianoCanvas" width="1280" height="720"></canvas>
+
+        <aside id="lyricPrompter" class="prompter-overlay" aria-live="polite">
+          <div class="prompter-top-row">
+            <select id="selectSong" class="prompter-song-select" title="Pilih Lagu / Progresi"></select>
+            <span id="badgeSection" class="section-badge">Intro</span>
+            <span id="stepCounter" class="step-counter">1 / 1</span>
+          </div>
+
+          <div class="prompter-chord-row">
+            <div class="active-chord-box">
+              <span class="mini-label">CHORD AKTIF</span>
+              <strong id="activeChordName" class="active-chord-name">C</strong>
+            </div>
+            <div id="chordNotePills" class="note-pills"></div>
+          </div>
+
+          <div id="activeLyricText" class="prompter-lyric">
+            Siap bermain — pilih langkah chord atau tekan Auto-Jalan.
+          </div>
+
+          <div class="prompter-next-row">
+            <span>Berikutnya: <strong id="nextChordPreview">-</strong></span>
+            <span id="nextLyricPreview" class="next-lyric-muted"></span>
+          </div>
+
+          <div class="prompter-controls">
+            <button id="btnPrevStep" class="btn btn-mini" type="button">◀ Prev</button>
+            <button id="btnNextStep" class="btn btn-mini" type="button">Next ▶</button>
+            <button id="btnAutoPlay" class="btn btn-mini btn-auto" type="button">▶ Auto-Jalan</button>
+            <label class="auto-dur-label">
+              Detik:
+              <input id="inputStepDuration" type="number" min="1" max="20" step="0.5" value="3.5" />
+            </label>
+            <button id="btnTogglePrompterCompact" class="btn btn-mini" type="button">↕</button>
+          </div>
+        </aside>
+
+        <div id="stageHint" class="stage-hint">
+          <span>💡 Shortcut: <strong>Spasi</strong> = Sustain, <strong>← / →</strong> = Chord Prev/Next, <strong>1–9</strong> = Mainkan Chord ke-n</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="chordModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chordModalTitle">
+    <div class="glass-card modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="chordModalTitle">🎼 Kelola &amp; Simpan Chord Lagu</h2>
+        <button id="btnCloseChordModal" class="btn-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="modal-body grid-2">
+        <div class="editor-col">
+          <div class="field-row">
+            <label for="editSongSelect">Pilih Lagu Tersimpan</label>
+            <div class="inline-flex">
+              <select id="editSongSelect"></select>
+              <button id="btnNewSong" class="btn btn-soft btn-sm" type="button">+ Lagu Baru</button>
+              <button id="btnDeleteSong" class="btn btn-danger btn-sm" type="button">Hapus</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label for="inputSongTitle">Judul Lagu / Progresi</label>
+            <input id="inputSongTitle" type="text" placeholder="Contoh: Payung Teduh - Akad (C Mayor)" />
+          </div>
+
+          <div class="field-row">
+            <label for="inputQuickProgression">Input Cepat Progresi Teks (pisahkan dengan <code>-</code> atau spasi)</label>
+            <div class="inline-flex">
+              <input id="inputQuickProgression" type="text" placeholder="Contoh: C - G - Am - F" />
+              <button id="btnApplyQuickProgression" class="btn btn-primary btn-sm" type="button">Terapkan</button>
+            </div>
+          </div>
+
+          <div class="steps-header">
+            <span>Daftar Langkah Chord, Bagian &amp; Lirik</span>
+            <button id="btnAddStep" class="btn btn-soft btn-sm" type="button">+ Tambah Langkah</button>
+          </div>
+          <div id="stepsEditorList" class="steps-list"></div>
+
+          <div class="modal-footer-actions">
+            <button id="btnSaveSong" class="btn btn-primary" type="button">💾 Simpan Lagu ke Browser</button>
+          </div>
+        </div>
+
+        <div class="custom-chord-col">
+          <h3>🎹 Buat &amp; Simpan Chord Custom</h3>
+          <p class="hint-text">Klik nada pada keyboard mini untuk menyusun chord, beri nama, lalu simpan.</p>
+
+          <div class="field-row">
+            <label for="inputCustomChordName">Nama Chord Custom</label>
+            <div class="inline-flex">
+              <input id="inputCustomChordName" type="text" placeholder="Contoh: Cadd9, Fmaj7, Em7" />
+              <button id="btnTestCustomChord" class="btn btn-soft btn-sm" type="button">🔊 Tes Bunyi</button>
+              <button id="btnSaveCustomChord" class="btn btn-accent btn-sm" type="button">Simpan Chord</button>
+            </div>
+          </div>
+
+          <div class="selected-notes-box">
+            <span>Nada Terpilih:</span>
+            <strong id="customSelectedNotesLabel">-</strong>
+          </div>
+
+          <div id="customNotePicker" class="mini-note-picker"></div>
+
+          <div class="saved-custom-list-wrap">
+            <h4>Chord Custom Tersimpan</h4>
+            <div id="savedCustomChordsList" class="saved-custom-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="previewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="glass-card modal-card modal-md">
+      <div class="modal-header">
+        <h2 id="previewModalTitle">🎬 Preview Hasil Rekaman</h2>
+        <button id="btnClosePreviewModal" class="btn-close" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <video id="recordedVideoPreview" controls playsinline class="preview-video"></video>
+        <div class="recording-meta">
+          <span>⏱️ Durasi: <strong id="recDurationLabel">00:00</strong></span>
+          <span>📦 Ukuran File: <strong id="recSizeLabel">0 KB</strong></span>
+          <span>🎞️ Format: <strong id="recMimeLabel">video/webm</strong></span>
+        </div>
+        <div class="modal-footer-actions">
+          <a id="btnDownloadVideo" class="btn btn-primary" download="camera-piano-studio.webm">⬇️ Unduh Video</a>
+          <button id="btnDiscardRecording" class="btn btn-soft" type="button">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { FilesetResolver, HandLandmarker } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm';
+
+    // --- 1. Piano Layout & Chord Resolver ---
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const ALL_NOTES = [
+      'C3', 'C#3', 'D3', 'D#3', 'E3', 'F3', 'F#3', 'G3', 'G#3', 'A3', 'A#3', 'B3',
+      'C4', 'C#4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'G#4', 'A4', 'A#4', 'B4',
+      'C5', 'C#5', 'D5', 'D#5', 'E5', 'F5', 'F#5', 'G5', 'G#5', 'A5', 'A#5', 'B5',
+    ];
+    const PICKER_NOTES = [
+      'C4', 'C#4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'G#4', 'A4', 'A#4', 'B4',
+      'C5', 'D5', 'E5', 'F5', 'G5', 'A5',
